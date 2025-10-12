@@ -28,7 +28,7 @@ export default function RootLayout() {
             <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
             <div className="w-3 h-3 bg-green-500 rounded-full"></div>
           </div>
-          <h1 className="text-orange-400 font-mono text-lg">☕ coffee@cli</h1>
+          <h1 className="text-orange-400 font-mono text-lg">☕ coffee@cli : Still in development</h1>
         </div>
 
         {/* The main terminal area */}
