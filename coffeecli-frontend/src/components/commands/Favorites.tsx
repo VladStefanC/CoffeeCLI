@@ -1,5 +1,5 @@
 export function Favorites() {
     return (
-        <div>Still in development</div>
+        <div>Hello my guy lets code this features</div>
     )
 }
