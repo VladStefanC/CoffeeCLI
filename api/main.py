@@ -224,7 +224,7 @@ async def add_favorite(
     )
     await db.commit()
 
-    return {"message": f"'{recipe.name}' added to favorites."}
+    return {"message": f"'{recipe_id}' added to favorites."}
 
 
 @app.delete("/users/me/favorites/{recipe_id}", status_code=204, tags=["favorites"])

@@ -1,6 +1,9 @@
 
 import { useEffect, useState, useMemo, useRef } from "react";
 import api from "../../api/api";
+import { useAuth } from "../../context/AuthContext";
+
+
 
 interface Recipe {
   id: number;
@@ -20,6 +23,11 @@ export function Recipes() {
   const [filterName, setFilterName] = useState("");
   const [filterMethod, setFilterMethod] = useState("");
   const [filterTime, setFilterTime] = useState("");
+
+  const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
+  const [favMessage, setFavMessage] = useState<string | null>(null);
+
+  const {user} = useAuth();
 
   useEffect(() => {
     api
@@ -42,6 +50,35 @@ export function Recipes() {
     return (start + end) / 2;
   }
 
+  useEffect(() => {
+    setFavMessage(null);
+    setFavoriteIds(new Set());
+
+    if (!user) {
+      return;
+    }
+
+    let mounted = true;
+
+    (async () => {
+      try{
+        const {data} = await api.get("/users/me/favorites");
+        if (mounted) {
+          setFavoriteIds(new Set(data.map((recipe : Recipe) => recipe.id)));
+        }
+      }catch {
+          if (mounted) setFavMessage("Could not load favorites.");
+      }
+      })();
+
+      return () => {
+        mounted = false;
+      };
+  }, [user?.id]);
+
+   
+
+
   const filteredRecipes = useMemo(() => {
     return recipes.filter((r) => {
       const matchName = r.name.toLowerCase().includes(filterName.toLowerCase());
@@ -63,6 +100,41 @@ export function Recipes() {
       console.error("Error fetching recipe details:", error);
     }
   };
+  
+  const toggleFavorite = async () => {
+    const recipe = filteredRecipes[selectedIndex];
+    if (!recipe) return;
+
+
+    if(!user) {
+      setFavMessage("Log in to manage favorites.");
+      return;
+    }
+
+    const next = new Set(favoriteIds);
+    const alreadyFav = next.has(recipe.id);
+
+
+
+    try { 
+      if(alreadyFav){
+        await api.delete(`/users/me/favorites/${recipe.id}`);
+        next.delete(recipe.id);
+        setFavMessage(`Removed ${recipe.name} from favorites.`);
+
+      }else {
+        await api.post(`/users/me/favorites/${recipe.id}`);
+        next.add(recipe.id);
+        setFavMessage(`Added ${recipe.name} to favorites.`)
+      }
+      
+      setFavoriteIds(next);
+
+    }catch { 
+      setFavMessage("Failed to update favorites.")
+    }
+  };
+
 
 
   useEffect(() => {
@@ -85,11 +157,18 @@ export function Recipes() {
         const recipe = filteredRecipes[selectedIndex];
         if (recipe) handleSelectRecipe(recipe.id);
       }
+
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+      if (e.key.toLowerCase() === "f"){
+        e.preventDefault();
+        toggleFavorite();
+      }
+
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [filteredRecipes, selectedIndex]);
+  }, [filteredRecipes, selectedIndex, toggleFavorite]);
 
   if (loading) return <div>Loading recipes...</div>;
   if (!recipes.length) return <div>No recipes found.</div>;
@@ -134,10 +213,17 @@ export function Recipes() {
               i === selectedIndex ? "text-orange-300" : "hover:text-orange-400"
             }`}
           >
+            <span className="mr-2">
+              {favoriteIds.has(recipe.id) ? "★" : "☆"}
+            </span>
             <code>{recipe.name}</code> — {recipe.method} ({recipe.brew_time} min)
           </li>
         ))}
       </ul>
+
+      {favMessage && (
+        <div className="mt-2 text-sm text-orange-300">{favMessage}</div>
+      )}
 
       {selected && selected.steps && (
         <div className="mt-4 border-t border-zinc-700 pt-2">
