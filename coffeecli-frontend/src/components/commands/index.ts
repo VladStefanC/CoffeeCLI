@@ -18,10 +18,10 @@ type CommandEntry = {
 // This is a lookup table for terminal commands
 export const COMMANDS: Record<string, CommandEntry> = {
   help: { component: Help, mode: "append", requiresAuth: false},
-  recipes: { component: Recipes, mode: "replace", requiresAuth: false, hidePrompt: true},
+  recipes: { component: Recipes, mode: "replace", requiresAuth: false },
   login: { component: Login, mode: "replace" , hideWhenAuth: true, hidePrompt: true},
   logout: { component: Logout, mode: "append" , requiresAuth: true, hidePrompt: true},
-  register: { component: Register, mode: "replace" ,requiresAuth: false, hideWhenAuth: true, hidePrompt:true},
+  register: { component: Register, mode: "replace" ,requiresAuth: false, hideWhenAuth: true},
   favorites: { component: Favorites, mode: "replace" , requiresAuth: true},
   default: { component: NotFound, mode: "append" },
 };
