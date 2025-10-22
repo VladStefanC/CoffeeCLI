@@ -20,7 +20,7 @@ export const COMMANDS: Record<string, CommandEntry> = {
   help: { component: Help, mode: "append", requiresAuth: false},
   recipes: { component: Recipes, mode: "replace", requiresAuth: false },
   login: { component: Login, mode: "replace" , hideWhenAuth: true, hidePrompt: true},
-  logout: { component: Logout, mode: "append" , requiresAuth: true, hidePrompt: true},
+  logout: { component: Logout, mode: "append" , requiresAuth: true},
   register: { component: Register, mode: "replace" ,requiresAuth: false, hideWhenAuth: true},
   favorites: { component: Favorites, mode: "replace" , requiresAuth: true},
   default: { component: NotFound, mode: "append" },
