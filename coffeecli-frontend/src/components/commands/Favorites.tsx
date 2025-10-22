@@ -34,7 +34,7 @@ export function Favorites() {
 
     (async () => {
       try {
-        const { data } = await api.get("/users/me/favorites");
+        const {data} = await api.get("/users/me/favorites");
         if (mounted) setFavorites(data);
       } catch {
         if (mounted) setError("Could not load favorites.");
